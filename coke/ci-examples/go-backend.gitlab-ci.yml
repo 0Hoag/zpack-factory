@@ -1,0 +1,177 @@
+# Example CI for a Go back-end, following the unified house standard.
+# Copy, replace {{...}}, delete what you do not use.
+#   1. workflow:rules restricts pipelines to MRs and the default branch (never duplicate branch+MR pipelines).
+#   2. All images are pinned to a specific version tag (never :latest).
+#   3. Zero unannotated allow_failure: true; each gate counts only after you prove it can fail (method/07).
+#   4. Tests run with -race and -count=1.
+#   5. Deploy uses GitOps (devops/deploy scripts/bump-tag.sh): staging auto on default branch, production manual.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+    - when: never
+
+default:
+  interruptible: true
+
+stages:
+  - lint
+  - test
+  - build
+  - release
+  - deploy
+
+variables:
+  CI_REGISTRY: registry.example.com
+  IMAGE_NAME: ${CI_REGISTRY}/{{GROUP}}/{{APP}}
+  GOPRIVATE: gitlab.example.com/*
+  CGO_ENABLED: "0"
+
+.go_base:
+  image: registry.example.com/core/golang:1.25-alpine
+  before_script:
+    - apk add --no-cache git bash curl
+    - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.com/".insteadOf "https://gitlab.example.com/"
+    - go mod download
+
+.docker_base:
+  image: registry.example.com/core/docker:27-cli
+  services:
+    - registry.example.com/core/docker:27-dind
+  before_script:
+    - apk add --no-cache openssh-client bash curl
+    - bash scripts/ci/docker-ssh-setup.sh
+
+lint:fmt:
+  stage: lint
+  extends: .go_base
+  before_script: []
+  script:
+    - out=$(find . -name '*.go' -not -path './.git/*' | xargs gofmt -l); if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+lint:golangci:
+  stage: lint
+  extends: .go_base
+  variables:
+    GOLANGCI_LINT_VERSION: v2.12.2
+  script:
+    - command -v golangci-lint || go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}"
+    - golangci-lint run --timeout 5m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["**/*.go", "go.mod", "go.sum", ".golangci.yml"]
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+arch:gates:
+  stage: lint
+  extends: .go_base
+  script:
+    - bash scripts/ci/arch-gates.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["**/*.go", "docs/architecture/**/*"]
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+arch:baseline-guard:
+  stage: lint
+  extends: .go_base
+  script:
+    - ARCH_BASE_REF="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-origin/$CI_DEFAULT_BRANCH}" bash scripts/ci/arch-baseline-guard.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["docs/architecture/**/*"]
+
+test:unit:
+  stage: test
+  extends: .go_base
+  variables:
+    CGO_ENABLED: "1"   # -race needs cgo
+  script:
+    - apk add --no-cache gcc musl-dev
+    - go vet ./...
+    - go test -race -count=1 -timeout=180s -coverprofile=coverage.out -covermode=atomic ./...
+    - go tool cover -func=coverage.out | tail -1
+  coverage: '/total:\s+\(statements\)\s+(\d+\.\d+)%/'
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["**/*.go", "go.mod", "go.sum"]
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+build:image:
+  stage: build
+  extends: .docker_base
+  variables:
+    DOCKER_BUILDKIT: "1"
+  script:
+    - bash scripts/ci/build-docker.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+release:version:
+  stage: release
+  extends: .go_base
+  script:
+    - bash scripts/ci/release-patch.sh
+  artifacts:
+    paths:
+      - .build-version
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+release:docker:
+  stage: release
+  extends: .docker_base
+  needs:
+    - job: release:version
+      artifacts: true
+  script:
+    - VERSION=$(cat .build-version)
+    - docker pull "${IMAGE_NAME}:${CI_COMMIT_REF_SLUG}"
+    - docker tag "${IMAGE_NAME}:${CI_COMMIT_REF_SLUG}" "${IMAGE_NAME}:${VERSION}"
+    - docker push "${IMAGE_NAME}:${VERSION}"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+deploy:staging:
+  stage: deploy
+  interruptible: false
+  image:
+    name: registry.example.com/core/bitnami/kubectl:1.31
+    entrypoint: [""]
+  needs:
+    - job: build:image
+  script:
+    - git clone -q --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.com/devops/deploy.git" /tmp/deploy-src
+    - /tmp/deploy-src/scripts/bump-tag.sh {{GROUP}} {{APP}} "${IMAGE_NAME}" "${CI_COMMIT_SHORT_SHA}"
+  environment:
+    name: staging
+    url: https://{{STAGING_HOST}}
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:production:
+  stage: deploy
+  interruptible: false
+  image:
+    name: registry.example.com/core/bitnami/kubectl:1.31
+    entrypoint: [""]
+  needs:
+    - job: release:docker
+    - job: release:version
+      artifacts: true
+  script:
+    - VERSION=$(cat .build-version)
+    - git clone -q --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.example.com/devops/deploy.git" /tmp/deploy-src
+    - /tmp/deploy-src/scripts/bump-tag.sh {{GROUP}} {{APP}} "${IMAGE_NAME}" "${VERSION}" --env production
+  environment:
+    name: production
+    url: https://{{PROD_HOST}}
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

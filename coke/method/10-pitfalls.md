@@ -1,0 +1,57 @@
+# Pitfalls catalogue
+
+Generic incidents from the source repositories, each with the check that prevents it. Copy the ones
+that apply into a repository's `FIVE-MINUTES.md`, marked "(carried from <repo>)". Source: `C` =
+project A console, `D` = project-b, `O` = the onboarding batch of 28-29 Oct 2026, `M` = the parity verification of the project A media console, 30-31 Oct 2026, `T` = the multi-round staging test of a sharing/IAM feature, 3 Nov 2026, `S` = the survey of the opencode sessions on the owner's host, 17 Nov 2026 (`scripts/audit-compaction.sh`).
+
+| # | Mistake | Cost (source) | Check |
+| --- | --- | --- | --- |
+| 1 | Not reading the report queue first | two agents' work duplicated (D) | read notifications before any other call; an empty agent list proves nothing |
+| 2 | Quoting a number not measured on this commit | "441" quoted all day after it became 440; "9 cycles" was a sum of issue titles, really 6; a correction that was also wrong (D) | re-run, or write `[?]`; mark `[M]`/`[?]`/`[X]` |
+| 3 | Trusting a check that cannot fail | six dead controls in one day; a seventh where a crash read as a detection (D) | plant the error; require a failure AND a pattern only a real detection prints |
+| 4 | Restoring a plant with `git checkout --` | uncommitted work deleted three times (D) | plant in a throwaway worktree |
+| 5 | Non-portable regex | "0 `any`" published; really 53 lines (C) | POSIX classes; positive control for every 0 |
+| 6 | `&&` chain breaking mid-way | a command meant for a throwaway tree ran in the real repo (C) | `cd` first, fail loudly, read the path in the output |
+| 7 | Classifying an error from its status code | one 403 got four labels, three published to agents (D) | read body and headers; one variable at a time |
+| 8 | A conclusion in a brief | two agents worked against a wrong diagnosis (D) | commands and outputs in briefs |
+| 9 | Short or invented SHAs | merge API rejected a short SHA four times; a hash invented from an MR number (D) | `git rev-parse`; full SHA; `--sha` on merge |
+| 10 | Checking commits instead of content after a squash merge | commits pushed after merge never reached the target (C, D) | `scripts/factory/check-landed.sh`; never push to a merged MR's branch |
+| 11 | Working in the shared checkout | `HEAD` moved by another session; a worktree removed under a session's feet (C, O) | own worktree; push early |
+| 12 | A worktree without the project's toolchain | `npx tsc` fetched another TypeScript and failed on an untouched tree (C, D) | install in the worktree; use the project's scripts, not `npx` |
+| 13 | Verifying the deployed app instead of the branch | screenshots of the wrong build (D) | always pass the base; say which base each screenshot came from |
+| 14 | Wrong account or environment for verification | `Invalid user credentials` read as a broken account; sessions blocked by the permission classifier (C) | the documented account only; never override credentials on the command line; ask the owner |
+| 15 | Board does not update itself | 20 of 43 issues not on the board, nothing in progress while three MRs were live (C) | `scripts/factory/audit-issues.sh` at session start |
+| 16 | Adding a scoped status label alone | issues in two columns at once (D, C, O on every instance) | `scripts/factory/issue-status.sh`, or `-l new -u old` |
+| 17 | A session waiting for a "go" | about an hour lost, unpushed work died with the archived session; repeated three times before it was written down (C) | `AUTHORISED` in the brief; never relay "go" through the owner |
+| 18 | Every sub-agent on the most expensive model | long survey sessions cost tens of dollars each (C) | choose the model per task |
+| 19 | Losing the prompt cache | a 590k-token session rewritten after an 8-minute gap; three sessions started together all missed (C) | resume by session id; start one, then the rest; do not poll |
+| 20 | Reading code at the wrong ref | parity claims made on a stale backup clone (C) | fetch the source of truth; cite `file:line` with the short sha |
+| 21 | Filing a backend gap as a client bug | a dozen "broken" functions were staging 404/405 (C) | call the route yourself; label `backend`, file in the backend's project |
+| 22 | Copying a convention half read | a generator drafted from a partial read; MR closed (C) | read the whole source first; list what you did not read |
+| 23 | Green CI that does not build | gates passed, the bundle did not compile (D) | the build is a gate |
+| 24 | A green typecheck after a dependency bump | a function changed behaviour under an unchanged type (D) | an impact report per changed symbol; never "safe" from types alone |
+| 25 | A CI line before its script | the target went red, "command not found" (D) | a CI line lands with or after its script; a gate that checks CI wiring |
+| 26 | Removing a function another commit still uses | the base branch red for days after two merges crossed (C) | after merging, run the tests on the target's tip |
+| 27 | Auto-merge on green | a setup MR would have merged itself (O) | detect `auto_merge` in CI; agents open drafts there |
+| 28 | A gate that checks nothing | a lint step reporting "No files to check" in CI (O) | a plant control for every gate |
+| 29 | `glab api` without a project | an audit hit the whole instance and listed every project's issues (O) | always `projects/<id>/…` or `-R` |
+| 31 | Stale branches nobody deletes | 7 of the 12 remote branches of one repository were merged MRs from the day before, 42 to 118 commits behind the base, and nothing had flagged them (O, 29 Oct 2026) | `scripts/factory/branches.sh` at the start and before the report; merge with `--remove-source-branch` |
+| 32 | Calling a branch stale because it is on the base | a first `branches.sh` reported the long-lived `main` and `production` of one repository as stale, and `--delete` would have removed them; found only by a dry run on real repositories, not by the scratch test (O) | evidence that the branch finished a merged MR, never ancestry alone; never an MR target; a dry run on real repositories before trusting a cleanup tool |
+| 30 | Leaving the worktree behind after the MR is open | 6 worktrees (105 MB) on one host after one day, 4 of them already merged; "remove it when the MR merges" had no trigger once the session ended (O, 29 Oct 2026, owner report) | remove it as the last step before the report: `scripts/factory/worktrees.sh --remove <path>`; it refuses a dirty tree or unpushed commits |
+| 33 | A tester's brief or report carries limits the owner never stated ("read-only by default", "do not test the alerts", "do not start the channel", "at most one API key", "this has side effects") | the owner said they had reminded the agent ten times in one day; the first wave of testers left the forbidden functions untested (start and stop of FAST and SDI, the alert Test button, user reset and removal, a timezone change) and a second wave had to run them (M, 30-31 Oct 2026) | the brief's `SCOPE` copies the owner's words and nothing else; `NOT-TESTABLE` needs an observed fact; side effects go in a list, not in a warning |
+| 34 | Calling an API check a UI check | 41 of 42 gateway checks passed with the console's own token while defects that only show in a browser were still there (a Timezone select that cannot show the stored value, Copy buttons overflowing their cards, a rendition "Open" link that lands on a 404); they were found only when the UI was driven (M) | for a UI claim drive the real UI and read the screenshot; API calls prove the API |
+| 35 | `grep a b && echo LEAK \|\| echo clean` | a leak scan printed `clean` because `grep` failed on a bad path; exit 2 falls into `\|\|` (M) | branch on the exit code (0 match, 1 none, 2 error) and run the scan once on a planted match |
+| 36 | A test account that cannot reach the state under test | one role and every plan flag on: no viewer, no lapsed plan, no suspended tenant, so those screens were "clean" untested (M) | rewrite the server's response in the browser to reach the state and mark the row "mocked"; list the states the account cannot reach |
+| 37 | A gate run that is green on the wrong commit | a gate run was green, but on a commit other than the one being judged (T) | run the gates on the head merged with the base and print `git rev-parse HEAD` beside the result |
+| 38 | No boot/smoke check in CI | a client call at module level broke production; CI had no boot/smoke check (T) | CI starts the app and loads the first screen; plant a module-level call to prove it fails |
+| 39 | An absence assertion after a fixed sleep | an absence assertion after a fixed sleep passed while the page hung (T) | wait for a settled marker (data rendered, request answered) first; the sleep never replaces it |
+| 40 | A script turning an unparseable or error body into `{}` or `[]` | an error or unparseable answer became an empty result and the row passed (T) | parse strictly, fail on a non-JSON body, print the status next to each verdict |
+| 41 | A baseline that already fails | a new failure hid inside an exit code that was already non-zero (T) | the planted row's name must be in the FAIL list; compare the FAIL list with the baseline's |
+| 42 | Two accounts sharing one avatar letter | the signed-in account was judged from an avatar letter that two accounts share (T) | assert the account from the DOM (name or email in the profile menu) |
+| 43 | Screenshots without glyphs | fonts missing on the runner: screenshots had no readable text (T) | check the text is visible, install the font, read every screenshot |
+| 44 | The same screenshot saved under two names | one image reported as evidence for two cells (T) | `md5sum` the set; zero duplicates |
+| 45 | A retry button that re-posts after an ambiguous 503 | a create was sent again after an ambiguous 503 and duplicated (T) | read back before retrying, or send an idempotency key; test it with a forced 503 |
+| 46 | An unplanned write with no recorded original value | a write nobody planned had no recorded original value to restore (T) | record the old value before any write, planned or not; restore from the record |
+| 47 | Evidence, ledgers and round scripts in `/tmp` | a service restart wiped `/tmp` and a round died half done: screenshots, result files, write ledgers, md5 registry, scripts and the headless-browser libraries were gone (M, 4 Nov 2026) | keep them in a persistent per-round directory outside the repo (mode 700), commit the scripts, write a `handoff.md` line after every block (method/07 → Rounds) |
+| 48 | Stopping to ask about something small | in 4 sessions, 354 of 1,391 idle stops ended on a question; most were "shall I write it up?", "push and open a draft MR?", "read the log?", "which step first?", things the method already allowed (S, 17 Nov 2026) | `templates/GLOBAL-AGENTS.md` as the host's `~/.config/opencode/AGENTS.md`: an explicit list of what never needs asking and a short list of what does; a question carries a default and the agent keeps working |
+| 49 | The rules and the hat live only in the conversation | 60 compactions in 13 sessions, 4 followed by any re-read of the rules or `factory-resume`; 12 of the 13 sessions never loaded a `factory-*` skill; several directories had no `AGENTS.md` at all (S, 17 Nov 2026) | what must survive a compaction goes in the system prompt (global `AGENTS.md`), not in a skill the model must remember to load; `Hat: <role>` opens every report so the summary keeps it; measure with `scripts/audit-compaction.sh` |

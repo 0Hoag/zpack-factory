@@ -1,0 +1,4 @@
+Owner request via the monitoring session. Please do exactly this, nothing more:
+1. In each repository you are working in (main checkout and any worktree of yours), run `git fetch --all --prune`. Do NOT pull, merge, rebase, checkout, switch branches, delete branches or worktrees, or push.
+2. Reply in 5 lines or fewer: which repo(s) you fetched, whether your branch has uncommitted changes or commits not on a remote, and any git worktree you still hold that you no longer need.
+If you are in the middle of a task, finish the current step first. This is read-only housekeeping, not a new task.

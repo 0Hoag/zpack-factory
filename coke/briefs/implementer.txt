@@ -1,0 +1,41 @@
+HAT              implementer for #<n> in <group/project>
+GOAL             <what, and why it matters>
+WHAT I ALREADY KNOW
+                 <real paths and line numbers; each fact with the command that gives it and the commit.
+                  Mark [?] what I have not verified.>
+DONE LOOKS LIKE  <the number or evidence that should move, and the one that will NOT>
+DESIGN SPEC      <for work a user sees: the issue's `Design spec:` note, pasted or linked. Follow it. If a row looks wrong or
+                 cannot be built, stop and report before deviating. Otherwise: not applicable.>
+OUT OF SCOPE     <name it>
+ONE UNIT         <the one module / issue / MR this brief covers>. When it is done, report and stop;
+                 do not start the next item on the list, even if it looks the same.
+TRAPS I KNOW ABOUT
+                 <the FIVE-MINUTES items that apply, by number>
+WHERE TO WORK    your own worktree: git -C <repo> fetch origin &&
+                 git -C <repo> worktree add ../<repo>-wt/<branch> -b <branch> origin/<base>
+                 Never edit, stash or commit in the shared checkout.
+REMOVE IT        once the branch is pushed and the MR is open, before you report:
+                 scripts/factory/worktrees.sh --remove <path>   (refuses a dirty tree or unpushed commits; never --force).
+                 To amend later: git worktree add <path> <branch>, push, remove again.
+SCRATCH          before you report, delete what you made and no longer need: logs, mktemp dirs, .orig/.bak/.swp, upload temp files;
+                 Docker containers (qc-<date>-<n>, --rm, docker rm -v), their volumes and the images you built. Only your own:
+                 never another session's, never `docker system prune`. Say in the report what you removed and what remains.
+READ FIRST       AGENTS.md, FIVE-MINUTES.md, then only what the task needs.
+                 Go repo: load `<go-guidelines-skill>`. UI in an app using `@your-org/ui` or `@your-org/app-ui`: load `<ui-guidelines-skill>` and follow its self-check.
+GATES            <the project's gate commands, exactly as CI runs them>
+AUTHORISED       push your branch to origin, open ONE MR into <base> (draft if CI auto-merges),
+                 set the issue status (scripts/factory/issue-status.sh) and post Status: notes.
+                 Do NOT stop to ask for a "go": finish, open the MR, then report.
+NOT AUTHORISED   merging; writes on shared environments except your own qc- records if stated here
+                 (a verifier brief authorises real operations inside its SCOPE: see verifier.txt);
+                 other remotes; secrets.
+RESTATE FIRST    before editing, write 3 lines in the issue as a Status: note: the goal in your own words, the assumptions you rely on,
+                 and any ambiguity. If an ambiguity changes the scope or the done-number, stop and report it; do not pick silently.
+REPORT BACK BEFORE   the irreversible step, if your scoping differs from mine.
+MEASURE IT YOURSELF — do not take my numbers. If yours differ, yours win: say so.
+TELL ME WHAT YOU DID NOT COVER.
+DO NOT MERGE. ONCE THE MR IS MERGED, DO NOT PUSH TO ITS BRANCH: open a new MR.
+Use glab, never gh. Never print GITLAB_TOKEN.
+
+REPORT (short): MR URL and head sha; files changed; each command run with a one-line result;
+worktree removed (yes / no and why); what you did NOT cover; open questions.

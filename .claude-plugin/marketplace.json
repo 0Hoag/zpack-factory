@@ -1,0 +1,12 @@
+{
+  "name": "zpack",
+  "description": "Skills for running a GitLab repository with LLM agents.",
+  "owner": { "name": "Kenroly05" },
+  "plugins": [
+    {
+      "name": "zpack-factory",
+      "source": "./coke",
+      "description": "Ten skills that make LLM-driven work on a GitLab repository resumable, verifiable and reviewable."
+    }
+  ]
+}

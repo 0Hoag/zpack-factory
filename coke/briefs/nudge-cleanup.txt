@@ -1,0 +1,4 @@
+Owner request via the monitoring session. New rule, please do exactly this, nothing more:
+1. When you finish your current step, delete the scratch you created in this work: files in /tmp or in a repo (logs, mktemp dirs, upload temp files, .orig/.bak/.swp) and any Docker container (use `docker --context rootless`), volume or image you built. Only your own. Do NOT touch another session's files, /tmp/.bun-*, /tmp/node-compile-cache, a file a running process holds open, or any evidence of a test round. Do NOT run `docker system prune` or `docker volume prune`.
+2. Reply in 5 lines or fewer: what you removed, what remains and why.
+The full rule is in ~/.config/opencode/AGENTS.md, section "Clean up what you create". If you are in the middle of a task, finish the current step first. This is housekeeping, not a new task.

@@ -1,0 +1,115 @@
+# Example CI for a front-end (pnpm), following the unified house standard.
+# Copy, replace {{...}}, delete what you do not use.
+#   1. workflow:rules restricts pipelines to MRs and the default branch (never duplicate branch+MR pipelines).
+#   2. All images are pinned to a specific version tag (never :latest).
+#   3. Zero unannotated allow_failure: true; each gate counts only after you prove it can fail (method/07).
+#   4. Job logic belongs in scripts (ci/scripts/*.sh), not in YAML, so it can be linted with shellcheck.
+#   5. Deploy uses Firebase Hosting: staging auto on default branch, production manual.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+    - when: never
+
+default:
+  image: registry.example.com/core/node:22-alpine
+  interruptible: true
+
+stages:
+  - lint
+  - test
+  - build
+  - deploy
+
+.critical_paths: &critical_paths
+  - "src/api/**/*"       # {{paths that are the root of trust: auth, API layer, env and build config}}
+  - ".gitlab-ci.yml"
+
+.pnpm_setup:
+  cache:
+    key: { files: [pnpm-lock.yaml] }
+    paths: [.pnpm-store/]
+  before_script:
+    - corepack enable
+    - pnpm install --frozen-lockfile
+
+lint:check:
+  stage: lint
+  extends: .pnpm_setup
+  script:
+    - pnpm typecheck
+    - pnpm {{GATE_SCRIPT}}        # one line per gate script
+    - pnpm check:gates-wired
+
+controls:
+  stage: lint
+  extends: .pnpm_setup
+  script:
+    - pnpm plant:controls
+
+verify:lgtm:
+  stage: lint
+  image: registry.example.com/core/alpine:3.21
+  variables:
+    GIT_DEPTH: "1"
+  before_script:
+    - apk add --no-cache bash curl jq
+  script:
+    - bash ci/scripts/verify-lgtm.sh   # an owner from CODEOWNERS on the TARGET branch commented LGTM after the head commit; not the author
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *critical_paths
+  allow_failure: false
+
+test:unit:
+  stage: test
+  extends: .pnpm_setup
+  script:
+    - pnpm test
+
+build:app:
+  stage: build
+  extends: .pnpm_setup
+  script:
+    - pnpm build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:staging:
+  stage: deploy
+  interruptible: false
+  needs:
+    - job: build:app
+      artifacts: true
+  variables:
+    FIREBASE_TARGET: staging
+  script:
+    - bash ci/scripts/deploy-firebase.sh
+  environment:
+    name: staging
+    url: https://{{STAGING_HOST}}
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:production:
+  stage: deploy
+  interruptible: false
+  needs:
+    - job: build:app
+      artifacts: true
+  variables:
+    FIREBASE_TARGET: production
+  script:
+    - bash ci/scripts/deploy-firebase.sh
+  environment:
+    name: production
+    url: https://{{PROD_HOST}}
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

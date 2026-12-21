@@ -1,0 +1,6 @@
+[Unit]
+Description=Factory hourly host, scratch cleanup, and GitLab delta check
+
+[Service]
+Type=oneshot
+ExecStart=/opt/zpack-factory/coke/scripts/hourly-check.sh

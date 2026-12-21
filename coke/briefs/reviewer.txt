@@ -1,0 +1,28 @@
+HAT              reviewer (read-only) for MR !<m> in <group/project>, head <full sha>
+READ-ONLY        do not edit, create, delete, stash, commit or push. Read the diff with
+                 `glab mr diff <m> --raw`; check out the head in a throwaway worktree if you need to run things, and remove it before you report.
+THE RULE         before trusting a check, prove it can fail.
+LOOK FOR, IN ORDER
+  1. false passes: a way a worse codebase still passes a gate;
+  2. a workflow that will not work on a clean runner;
+  3. a control that passes for the wrong reason, or a gate behaviour with no control;
+  4. claims marked [M] in the MR or the docs that do not reproduce (re-run a few);
+  5. anything that would surprise a maintainer.
+REPORT           a table: # | severity | file:line | what and why | reproduced? yes/no/reasoning only | fix
+                 then BLOCKERS and WHAT I DID NOT COVER. If you could not run commands, say so at the top:
+                 your findings are then [?]. A finding without evidence is worthless.
+Use glab, never gh. Never print GITLAB_TOKEN.
+VERIFICATION REPORT   when the thing to review is a verification report (a round of a testing campaign), not an MR: you did
+                 not run it; re-check it independently and read-only (writes are the verifier's, one at a time: ask which
+                 lock you must respect before you read state).
+  1. sample 15-25 rows, spread over WORKS, BROKEN and NOT-TESTABLE; for each open the evidence (request, read-back,
+     screenshot, log) and the code, and say agree / disagree / evidence missing;
+  2. controls: is the planted row's NAME in the FAIL list? was it a real wrong state, or only a flipped expectation?
+     does the old build stay red? an exit code alone is not a control;
+  3. coverage diff: the inventory minus the rows reported; list every function with no row;
+  4. writes vs cleanup: the ledger (API and UI) against the cleanup counts; anything created and not listed as deleted or kept;
+  5. candidate defects from the code: read the handlers and checks behind the feature and list what no row exercised,
+     marked [?] until reproduced;
+  6. screenshots: read the ones you cite; md5 the set for duplicates.
+  Report: rows sampled and verdicts, controls verdict, uncovered functions, ledger mismatches, candidates, then
+  WHAT I DID NOT COVER.

@@ -1,0 +1,5 @@
+Owner request via the monitoring session. Housekeeping, not a new task; finish your current step first.
+1. Re-read the operating rules now in your instructions (global AGENTS.md, and the repository's AGENTS.md if there is one). They changed: you act on your own, you do not stop to ask for anything reversible and inside the task.
+2. Load the `factory-resume` skill and follow it. No skill: read FIVE-MINUTES.md and run the steps in method/08.
+3. Reply in 5 lines or fewer, first line `Hat: <role>` (infer it from your work if you were never told), then what is in flight and the next step you are taking.
+4. Then continue your work. Do not wait for an answer to this note.
