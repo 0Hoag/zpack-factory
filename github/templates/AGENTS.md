@@ -10,24 +10,22 @@ loaded into every session: keep it stable, put dates, counts and SHAs in `STATUS
 
 ## Git hosting and branches
 
-GitHub `{{GITLAB_HOST}}`, project `{{GITHUB_REPO}}` (id {{PROJECT_ID}}). Use `gh`, never `gh`.
-{{OTHER_REMOTES: e.g. "`controlplane` is a read-only production mirror: never push there." or delete}}
+GitHub repository `{{GITHUB_REPO}}`. Use `gh`.
 
 - Base branch: **`{{BASE_BRANCH}}`**. Branch from it, open PRs into it. Default branch: `{{DEFAULT_BRANCH}}`.
-- Merge method: {{MERGE_METHOD}}, pinned to the full SHA: `gh pr merge <n> --squash --sha <sha> --remove-source-branch`.
-- {{AUTO_MERGE: "CI job `auto_merge:mr` merges any green non-draft PR: agents open PRs as drafts." or delete}}
+- Merge method: {{MERGE_METHOD}}, pinned to the full SHA: `gh pr merge <n> --squash --match-head-commit <sha> --delete-branch`.
 - **Merging:** the coordinator of the work merges after verifying it (checks green on the exact SHA, merge pinned, content as described,
   landed afterwards); it stops and asks for the cases in `method/01` §13.
 - `Closes #n` closes the issue only for a PR into `{{DEFAULT_BRANCH}}`; otherwise close it by hand.
 
-| Was (`gh`) | Now (`gh`) |
+| Task | Command |
 | --- | --- |
-| `gh pr list` / `gh issue list` | `gh pr list` / `gh issue list` |
-| `gh pr create` | `gh mr create -s <branch> -b {{BASE_BRANCH}} -t "<title>" -d "<body>" -y` |
-| `gh pr merge` | `gh pr merge <n> --squash --sha <full sha> --remove-source-branch` |
-| `gh pr checks` | `gh ci get --merge-request=<n>`; `gh ci status --branch {{BASE_BRANCH}}` |
-| `gh pr diff --name-only` | `gh mr diff <n> --raw \| grep '^+++ '` |
-| `gh api repos/...` | `gh api projects/{{PROJECT_ID}}/...` (always scope to the project) |
+| list PRs and issues | `gh pr list` / `gh issue list` |
+| open a PR | `gh pr create --base {{BASE_BRANCH}} --head <branch> --title "<title>" --body-file body.md` (`--draft` if CI auto-merges) |
+| merge, pinned | `gh pr merge <n> --squash --match-head-commit <full sha> --delete-branch` |
+| checks | `gh pr checks <n>`; `gh run list --branch {{BASE_BRANCH}}` |
+| files a PR touches | `gh pr diff <n> --name-only` |
+| API, always scoped | `gh api repos/{{GITHUB_REPO}}/...` |
 
 ## Which session are you?
 
@@ -112,7 +110,7 @@ or manual to get green; never skip a gate. A gate comes with a control that prov
 - **Baselines only go down**, in the same PR as the cleanup. Raising one needs a reason in the PR.
 - **Clean up what you create**: scratch files (logs, `mktemp` dirs, `.orig`/`.bak`/`.swp`), and any Docker container, volume or image you built; only your own, and say in the report what you removed and what remains. Evidence of a test round is not scratch (it lives outside `/tmp`).
 - **A worktree is scratch: remove it once its branch is pushed and the PR is open**, as the last step before you report (`scripts/factory/worktrees.sh --remove <path>`; never `git worktree remove --force`). The script refuses a dirty tree or commits on no remote: then you are not done. To amend later, re-create it from the branch. Create only what you will use, remove only your own.
-- **Leave the repository clean**: your branch is deleted when its PR merges (`--remove-source-branch`), no branch holds commits
+- **Leave the repository clean**: your branch is deleted when its PR merges (`--delete-branch`), no branch holds commits
   without a PR, and `scripts/factory/branches.sh` prints nothing. Run it at the start and before you report; `--delete` removes
   only branches that finished a merged PR.
 - **A branch with commits and no PR is lost work**; a "done" with no merged PR is not done.

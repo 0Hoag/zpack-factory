@@ -103,7 +103,7 @@ Besides worktrees and `qc-` records, leave nothing behind that you made.
 - Never state a number you did not measure on this commit; prove a check can fail before trusting it.
 - **Merging (owner, 2026-10-29): whoever is the coordinator of a piece of work merges its PRs into the base branch, inside the scope
   of that work, without asking per PR, after verifying them by command**: checks green on the exact head SHA and the merge pinned to
-  the full SHA (`gh pr merge <n> --sha <sha> --remove-source-branch`); the PR contains what its description says; a review only where
+  the full SHA (`gh pr merge <n> --match-head-commit <sha> --delete-branch`); the PR contains what its description says; a review only where
   the method already asks for one (gate, baseline, codemod, auth); afterwards `check-landed.sh` shows the content on the target.
   A red or missing checks: fix it, or report it and continue elsewhere; nothing else needs asking. A sub-agent's brief says whether it may merge. Detail: factory `method/01` section 13.
 - Before ending a session, leave a handoff note on the stream's issue.

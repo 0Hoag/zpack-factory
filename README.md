@@ -6,48 +6,32 @@ Chat context gets compacted, sessions end, two agents touch the same repo, a sub
 
 ## Quick start
 
-Pick the flavour that matches your host.
-
-| | GitLab | GitHub |
-| --- | --- | --- |
-| Folder | [`coke/`](coke/) | [`github/`](github/) |
-| CLI | `glab`, `jq` | `gh` 2.48+, `jq` |
-| Plugin | `/plugin install zpack-factory@zpack` | `/plugin install zpack-factory-github@zpack` |
-| Script | `./install.sh` | `./install.sh --github` |
-| npm | `npx zpack-factory install` | `npx zpack-factory install --github` |
-
-**1. Install the skills** (Claude Code plugin shown; OpenCode: `./install.sh --target ~/.config/opencode/skills`)
-
-```text
-/plugin marketplace add Kenroly05/zpack-factory
-/plugin install zpack-factory-github@zpack
-```
-
-Or with npm, no clone needed:
+One command, run inside your repository (needs Node 18+):
 
 ```bash
-npx zpack-factory install --github      # skills into ~/.claude/skills (GitLab: drop the flag)
-npx zpack-factory init <repo-dir> --github   # step 2 below in one command
+npx zpack-factory setup
 ```
 
-**2. Set up a repository.** Create a worktree, copy the templates and scripts in, then create the labels:
-
-```bash
-<kit>/scripts/apply.sh <worktree> --with-scripts       # <kit> is coke/ or github/
-# edit <worktree>/.factory.env, fill the {{PLACEHOLDERS}}
-cd <worktree> && scripts/factory/bootstrap-github.sh --apply    # GitLab: bootstrap-gitlab.sh
-```
-
-Open one PR/MR with the docs. Do not merge your own setup PR.
-
-**3. Run a session.** Tell the agent which skill to use. The full set is in [`PROMPTS.md`](PROMPTS.md); the core is four:
+It detects GitHub or GitLab from the `origin` remote, writes the files the repository needs (`AGENTS.md`, `CLAUDE.md`, `FIVE-MINUTES.md`, ... , `.factory.env`, issue and PR templates, `scripts/factory/`) with what it can measure already filled in (repository, base branch, test and build commands, CI), and installs the 10 skills into `~/.claude/skills`. Restart Claude Code and start a session:
 
 ```text
+Use factory-onboard. Fill the remaining {{PLACEHOLDERS}} from measurements of this repository. Mark anything you could not measure with [?].
 Use factory-resume. Rebuild the real state from the tracker and the repo, report it, change nothing.
-Use factory-coordinate. Goal: <one sentence>. Done when: <a command or number>. Do not stop to ask for a "go".
-Use factory-review on PR #<n>. Read-only. Report false passes and claims that do not reproduce.
-Use factory-handoff. Write DONE / IN FLIGHT / NEXT / BLOCKED ON / NOT COVERED on the handoff issue.
 ```
+
+Safe to re-run. It never overwrites a repository file (a differing one gets a `.factory` copy beside it), never commits, and asks before replacing a skill of the same name that you installed yourself (the old one is moved to a backup folder).
+
+| Option | Effect |
+| --- | --- |
+| `--labels` | also create the status, priority and handoff labels on the host (needs `gh` or `glab`, logged in) |
+| `--yes` | replace same-name skills without asking (they are backed up) |
+| `--no-skills` | only write the repository files |
+| `--github` / `--gitlab` | override the detected host |
+| `--target DIR` | install skills somewhere else, e.g. `~/.config/opencode/skills` for OpenCode |
+
+Other ways to install: Claude Code plugin (`/plugin marketplace add Kenroly05/zpack-factory`, then `/plugin install zpack-factory-github@zpack` or `zpack-factory@zpack`), or a clone with `./install.sh [--github]`.
+
+Requirements: `jq`, and `gh` 2.48+ (GitHub) or `glab` (GitLab).
 
 ## Skills
 

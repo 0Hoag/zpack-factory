@@ -61,7 +61,7 @@ on no remote) means you are not done. `git worktree list` before you end; it sho
 > the base. Nothing had flagged them. Found while tidying at the owner's request, deleted by hand.
 
 **Check:** `scripts/factory/branches.sh` at the start and before you report; it prints nothing when the repository is clean.
-Merge with `--remove-source-branch`. Delete a branch only because it finished a merged PR, never because it is on the base, and
+Merge with `--delete-branch`. Delete a branch only because it finished a merged PR, never because it is on the base, and
 never a protected or long-lived one.
 
 ## {{N}}. {{THIS_REPOSITORY'S_OWN_INCIDENTS: from git log, plans, findings; one per item}}
@@ -81,7 +81,7 @@ not that the feature works. When you are about to write "so this means…", chec
 ## After a compaction
 
 1. Which hat are you wearing? Read the sub-agent report queue first.
-2. `git fetch origin && git log origin/{{BASE_BRANCH}} --oneline -5`; `gh ci status --branch {{BASE_BRANCH}}`.
+2. `git fetch origin && git log origin/{{BASE_BRANCH}} --oneline -5`; `gh run list --branch {{BASE_BRANCH}} --limit 3`.
 3. The last note of each handoff issue: `gh issue list -l {{HANDOFF_LABEL}}`, then `scripts/factory/handoff.sh --last <n>`.
 4. Open PRs and in-progress issues; `scripts/factory/audit-issues.sh`.
 5. `STATUS.md` with its marks; re-run before quoting. Do not re-derive what is already reported.

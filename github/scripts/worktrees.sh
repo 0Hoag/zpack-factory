@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# List and remove the extra git worktrees of this repository, safely. Pure git: needs no glab, no settings file.
+# List and remove the extra git worktrees of this repository, safely. Pure git: needs no gh, no settings file.
 #
 #   worktrees.sh                  list them, each with whether it is safe to remove and why not
 #   worktrees.sh --remove <path>  remove ONE worktree if it is safe; never forces

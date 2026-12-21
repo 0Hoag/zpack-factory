@@ -7,7 +7,7 @@ person. **State lives in GitHub, not here:** run _Resume_ first; this file says 
 
 ```bash
 git fetch origin && git log --oneline origin/{{BASE_BRANCH}} -10
-gh ci status --branch {{BASE_BRANCH}}
+gh run list --branch {{BASE_BRANCH}} --limit 3
 gh pr list                                      # open, and whether Draft
 gh issue list -l {{HANDOFF_LABEL}}              # then scripts/factory/handoff.sh --last <n>
 gh issue list -l {{STATUS_IN_PROGRESS}}

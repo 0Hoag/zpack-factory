@@ -57,7 +57,7 @@ Scripts: the repository's `scripts/factory/` if it exists, otherwise `<this skil
 9. **Close the loop:** `<scripts>/issue-status.sh <n> done "merged #<pr> as <sha>"`, update the status file
    if a figure moved, and a handoff note if the stream continues. The implementer removed its worktree when it opened the PR;
    sweep what is left with `<scripts>/prune-worktrees.sh --apply <repo>` (removes merged worktrees and their local branches),
-   then `<scripts>/branches.sh` (`--delete` removes the stale remote branches). Merge with `--remove-source-branch`.
+   then `<scripts>/branches.sh` (`--delete` removes the stale remote branches). Merge with `--delete-branch`.
 
 ## Sub-agents
 

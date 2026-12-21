@@ -21,9 +21,9 @@ Say which hat you are wearing in every report (first line `Hat: <role>`). With n
 # 1. Read the sub-agent report queue first.
 # 2. Base branch and its checks
 git fetch origin && git log origin/{{BASE_BRANCH}} --oneline -5
-gh ci status --branch {{BASE_BRANCH}}
+gh run list --branch {{BASE_BRANCH}} --limit 3
 # 3. What is open, who touches what, what was handed over
-gh pr list                                   # then gh mr diff <n> --raw | grep '^+++ '
+gh pr list                                   # then gh pr diff <n> --name-only
 gh issue list -l {{STATUS_IN_PROGRESS}}
 gh issue list -l {{HANDOFF_LABEL}}           # scripts/factory/handoff.sh --last <n>
 scripts/factory/audit-issues.sh
@@ -88,7 +88,7 @@ merge pinned to the SHA and write the next brief. More than a handful of shell c
 
 6. Independent read-only review for a change to a gate, a baseline, a codemod or the auth layer.
    Findings from a reviewer that could not run commands are `[?]` until you reproduce them.
-7. Merge on a green head (a red or missing checks: delegate the fix or report it in one line and go on): `sha=$(gh mr view <n> -F json | jq -r .sha)`; `gh pr merge <n> --squash --sha "$sha"`.
+7. Merge on a green head (a red or missing checks: delegate the fix or report it in one line and go on): `sha=$(gh pr view <n> --json headRefOid -q .headRefOid)`; `gh pr merge <n> --squash --match-head-commit "$sha"`.
 8. Confirm the content landed; run the tests on the target's tip.
 9. `scripts/factory/issue-status.sh <n> done "merged #<m> as <sha>"`; handoff note if the stream
    continues; update `STATUS.md` if a figure moved.

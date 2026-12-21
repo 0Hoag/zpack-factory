@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# After a squash merge: did the MR's content reach the target? Compares trees, not commits
+# After a squash merge: did the PR's content reach the target? Compares trees, not commits
 # (`git log target..branch` is never empty after a squash and means nothing).
-# Scoped to the MR's own files so changes the target gained later do not cry wolf.
+# Scoped to the PR's own files so changes the target gained later do not cry wolf.
 #
 #   check-landed.sh <target-branch> <mr-branch>      # run inside the repository
 # Prints nothing and exits 0 when everything landed. A `+` line in the output is content the

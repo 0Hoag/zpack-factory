@@ -13,20 +13,29 @@ const MARKER = '.zpack-factory';
 const HELP = `zpack-factory ${pkg.version}
 
 Usage:
+  zpack-factory setup [repo-dir] [--yes] [--labels]  one step: detect the repository, write its files, install the skills
   zpack-factory install [--github] [--target DIR]   copy the 10 skills (default: ~/.claude/skills)
   zpack-factory init <repo-dir> [--github]          add templates, .factory.env and scripts to a repository checkout
   zpack-factory list [--github]                     list the skills
   zpack-factory path [--github]                     print the kit directory (for ZPACK_FACTORY)
 
---github selects the GitHub flavour (gh); the default is the GitLab flavour (glab).
+setup picks GitHub or GitLab from the "origin" remote (override with --github or --gitlab). It never overwrites a file
+(an existing one gets a .factory copy beside it) and never commits. For skills of the same name that you installed yourself,
+it asks first and moves them to a backup folder (--yes answers yes, --no-skills skips the skills, --labels also creates the labels).
+
+--github selects the GitHub flavour (gh); the default for install/init is the GitLab flavour (glab).
 Install one flavour, not both: the skill names are the same.
 `;
 
 function parse(argv) {
-  const o = { cmd: argv[0], github: false, target: null, rest: [] };
+  const o = { cmd: argv[0], github: false, flavour: null, yes: false, labels: false, noSkills: false, target: null, rest: [] };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--github') o.github = true;
+    if (a === '--github') { o.github = true; o.flavour = 'github'; }
+    else if (a === '--gitlab') o.flavour = 'gitlab';
+    else if (a === '--yes' || a === '-y') o.yes = true;
+    else if (a === '--labels') o.labels = true;
+    else if (a === '--no-skills') o.noSkills = true;
     else if (a === '--target') o.target = argv[++i];
     else o.rest.push(a);
   }
@@ -92,6 +101,7 @@ function list(o) {
 
 const o = parse(process.argv.slice(2));
 switch (o.cmd) {
+  case 'setup': require('../lib/setup')(o, pkg).catch((e) => die(e.message)); break;
   case 'install': install(o); break;
   case 'init': init(o); break;
   case 'list': list(o); break;
