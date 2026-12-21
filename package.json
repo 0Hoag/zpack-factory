@@ -1,0 +1,14 @@
+{
+  "name": "zpack-factory",
+  "version": "0.3.0",
+  "description": "Skills and templates that let an LLM agent resume work in a GitLab or GitHub repository without the previous conversation.",
+  "license": "MIT",
+  "author": "Kenroly05",
+  "homepage": "https://github.com/Kenroly05/zpack-factory#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/Kenroly05/zpack-factory.git" },
+  "bugs": { "url": "https://github.com/Kenroly05/zpack-factory/issues" },
+  "keywords": ["claude-code", "agent-skills", "llm", "agents", "gitlab", "github", "handoff", "code-review", "opencode"],
+  "bin": { "zpack-factory": "bin/zpack-factory.js" },
+  "files": ["bin", "coke", "github", "install.sh", "PROMPTS.md", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" }
+}

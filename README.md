@@ -14,12 +14,20 @@ Pick the flavour that matches your host.
 | CLI | `glab`, `jq` | `gh` 2.48+, `jq` |
 | Plugin | `/plugin install zpack-factory@zpack` | `/plugin install zpack-factory-github@zpack` |
 | Script | `./install.sh` | `./install.sh --github` |
+| npm | `npx zpack-factory install` | `npx zpack-factory install --github` |
 
 **1. Install the skills** (Claude Code plugin shown; OpenCode: `./install.sh --target ~/.config/opencode/skills`)
 
 ```text
 /plugin marketplace add Kenroly05/zpack-factory
 /plugin install zpack-factory-github@zpack
+```
+
+Or with npm, no clone needed:
+
+```bash
+npx zpack-factory install --github      # skills into ~/.claude/skills (GitLab: drop the flag)
+npx zpack-factory init <repo-dir> --github   # step 2 below in one command
 ```
 
 **2. Set up a repository.** Create a worktree, copy the templates and scripts in, then create the labels:

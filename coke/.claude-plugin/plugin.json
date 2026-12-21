@@ -1,7 +1,7 @@
 {
   "name": "zpack-factory",
   "description": "Run a GitLab repository with LLM agents so work continues across sessions: resume, issue, brief, coordinate, verify, review and handoff skills.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": { "name": "Kenroly05" },
   "license": "MIT",
   "repository": "https://github.com/Kenroly05/zpack-factory",
