@@ -32,9 +32,11 @@ The rule under all the others: **proving an adjacent thing is not proving the th
 
 **Requirements**
 
-- The `factory-*` skills must be installed where your agent loads skills. Run `./install.sh` or install the plugin; see the top-level `README.md`.
-- They work fully only in a GitLab repository that has been onboarded: it has `AGENTS.md`, `FIVE-MINUTES.md` and `.factory.env`. For a repository that has not, run the prompt in [section 5](#5-onboard-a-new-repository) first.
-- The scripts need `bash`, `glab` and `jq`.
+- The `factory-*` skills must be installed where your agent loads skills. Run `./install.sh` (GitLab) or `./install.sh --github`, or install the plugin; see the top-level `README.md`.
+- They work fully only in a repository that has been onboarded (GitLab, or GitHub with the `github` flavour): it has `AGENTS.md`, `FIVE-MINUTES.md` and `.factory.env`. For a repository that has not, run the prompt in [section 5](#5-onboard-a-new-repository) first.
+- The scripts need `bash`, `jq` and `glab` (GitLab) or `gh` 2.48+ (GitHub).
+
+On GitHub read "PR" for "MR": `factory-review on PR #<n>`, `Use fix-bug ...` and every other prompt below stay the same.
 
 ## Prompting principles
 

@@ -1,12 +1,17 @@
 {
   "name": "zpack",
-  "description": "Skills for running a GitLab repository with LLM agents.",
+  "description": "Skills for running a repository with LLM agents, for GitLab and GitHub.",
   "owner": { "name": "Kenroly05" },
   "plugins": [
     {
       "name": "zpack-factory",
       "source": "./coke",
-      "description": "Ten skills that make LLM-driven work on a GitLab repository resumable, verifiable and reviewable."
+      "description": "GitLab flavour: ten skills that make LLM-driven work resumable, verifiable and reviewable, built on glab."
+    },
+    {
+      "name": "zpack-factory-github",
+      "source": "./github",
+      "description": "GitHub flavour: the same ten skills built on gh, issues, labels and pull requests."
     }
   ]
 }
