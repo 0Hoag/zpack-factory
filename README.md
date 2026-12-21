@@ -33,6 +33,37 @@ Other ways to install: Claude Code plugin (`/plugin marketplace add Kenroly05/zp
 
 Requirements: `jq`, and `gh` 2.48+ (GitHub) or `glab` (GitLab).
 
+## Walkthrough
+
+From zero to a working repository, in order. Each step says what it does and how to check it.
+
+| # | Where | Command | What it does | Check |
+| --- | --- | --- | --- | --- |
+| 1 | terminal, inside the repository | `git switch -c chore/factory-setup` | keeps the setup apart from other work | `git branch --show-current` |
+| 2 | terminal | `npx zpack-factory setup` | writes the repository files, installs the 10 skills | it ends with "placeholders still open: N" |
+| 3 | terminal | `scripts/factory/bootstrap-github.sh --apply` (GitLab: `bootstrap-gitlab.sh`) | creates the status, priority and handoff labels. Run it without `--apply` first to preview | `gh label list` |
+| 4 | terminal | `claude` (restart it if it was open) | skills load at start | type `/` and look for `factory-*` |
+| 5 | Claude Code | paste the prompt below | fills the open `{{PLACEHOLDERS}}` by measuring the repository | `grep -r "{{" AGENTS.md FIVE-MINUTES.md ROADMAP.md ROLES.md STATUS.md` shows nothing, or only `[?]` items |
+| 6 | terminal | `git diff`, then commit, push, `gh pr create --fill` | one pull request with the docs | PR is open. Do not merge it yourself |
+
+The prompt for step 5:
+
+```text
+Use factory-onboard. The files already exist in this working tree, do not recreate them or open a worktree.
+Fill the remaining {{PLACEHOLDERS}} from measurements of this repository (run the gate commands in AGENTS.md
+and record the real result and commit). Mark anything you could not measure with [?]. Do not commit.
+```
+
+Steps 1 to 6 are done once per repository. Then every working session is three prompts:
+
+```text
+Use factory-resume.                                   # first, rebuilds the real state
+Use factory-coordinate. Goal: <one sentence>. Done when: <a command or number>.
+Use factory-handoff.                                  # last, so the next session can continue
+```
+
+A small personal repository does not need all of it. The minimum that pays off is `AGENTS.md`, `CLAUDE.md` and the two skills `factory-resume` and `factory-handoff`; delete `ROLES.md`, `ROADMAP.md` and `STATUS.md` and the lines in `AGENTS.md` that point to them.
+
 ## Skills
 
 | Skill | Use it |

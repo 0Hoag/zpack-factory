@@ -1,6 +1,6 @@
 {
   "name": "zpack-factory",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Skills and templates that let an LLM agent resume work in a GitLab or GitHub repository without the previous conversation.",
   "license": "MIT",
   "author": "Kenroly05",

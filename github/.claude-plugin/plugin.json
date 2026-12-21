@@ -1,7 +1,7 @@
 {
   "name": "zpack-factory-github",
   "description": "GitHub flavour of zpack-factory: resume, issue, brief, coordinate, verify, review and handoff skills built on gh, issues, labels and pull requests.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": { "name": "Kenroly05" },
   "license": "MIT",
   "repository": "https://github.com/Kenroly05/zpack-factory",
