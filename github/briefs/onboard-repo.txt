@@ -1,0 +1,31 @@
+SHARED RULES (keep identical across a batch of onboardings)
+
+Goal: set this repository up so any LLM session can pick the work up and continue it without the previous
+conversation. Method and templates: $ZPACK_FACTORY/coke. Read README.md, method/00-overview.md,
+method/02-document-architecture.md, method/04-issues-and-board.md and method/09-onboarding-a-repo.md in full.
+Apply the principles, not another repository's text.
+
+Hard rules:
+- Work ONLY in your own worktree off the base branch (method/09 step 3). Never touch the shared checkout.
+  Remove the worktree once the PR is open: scripts/worktrees.sh --remove <path>.
+- Docs only: no code, CI, Makefile, migrations or baselines. When you shorten a file, move the removed text
+  verbatim under docs/agents/ and prove with diff that nothing was lost.
+- Measure what you write: run every command you put in Resume, Commands or Gates once; mark [?] with the reason
+  when one needs a database, network or more than 10 minutes. Gates come from the Makefile and the CI file.
+- Never invent an incident for FIVE-MINUTES.md; carried items are marked "(carried from <repo>)".
+- English for every agent doc. Keep only quoted product/UI strings and values a script matches on.
+- Use `gh`; scope every `gh api` call to the repository; never print GH_TOKEN; never print or commit
+  a secret (report one you find, without its value).
+- AUTHORISED: push your branch to origin only; open ONE PR into the base branch (draft if CI auto-merges green
+  PRs); run scripts/bootstrap-github.sh --apply (additive only: never rename or delete a label, never relabel
+  existing issues); create ONE issue labelled handoff titled "Handoff: agent setup and docs" with a first note
+  (scripts/handoff.sh). Do NOT merge. Do not ask for a "go": finish, open the PR, then report.
+
+Report (short): PR URL; files with line counts; GitHub labels/lists/issues created; each measurement command
+with a one-line result; what you did NOT cover; open questions for the owner.
+
+TASK-SPECIFIC PART
+Repository: <path>   GitHub: <group/project> (id <n>)   Base branch: <branch>
+State found by the survey: <agent docs and their size/language; labels and boards; uncommitted work; other
+remotes never to push to; auto-merge in CI>
+Do: <what to keep, what to replace, label vocabulary to keep>

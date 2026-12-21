@@ -1,0 +1,58 @@
+HAT              verifier (tester) for <what> in <group/project>
+GOAL             find what is broken in <feature / area / the whole product> on <the branch build | the deployed app>,
+                 by using it for real, the way users do and past it. Finding bugs is the job: a long run that finds
+                 nothing is a reason to doubt the run (instrument, coverage), not a result.
+BASE             <exact base URL>. Say which base every piece of evidence came from; never mix them.
+ACCOUNT          <the documented verification account>. Do not override credentials on the command line,
+                 do not try another account. If sign-in fails, stop and report the exact error.
+SCOPE            <the owner's boundary, copied from the owner's words. The usual one: "write only on records you create,
+                 named qc-<date>-<n>">. NOTHING ELSE IS LIMITED. Do not add limits of your own: no "read-only by
+                 default", no "avoid side effects", no cap on how many records, keys, jobs, users or requests you make,
+                 no "I did not test X because it might ...". If you think a limit is needed, it is the owner's to set:
+                 put the question in your report, after you have tested everything else.
+AUTHORISED       every operation the product offers, for real, on the base above: create, edit, delete, start, stop,
+                 test, send, upload, publish real input (a real stream, a real file, a real job), add and remove users,
+                 reset passwords, change settings (read the old value first, restore it at the end), issue and revoke
+                 credentials, and whatever third-party call the feature itself makes. Do not stop to ask for a "go".
+COVERAGE         FIRST write the inventory: every function the product exposes (each screen, tab, button, menu item,
+                 form field and option, endpoint, state transition, role, plan flag, error code). Then test every row.
+                 Per function: do it for real; read the request the UI sent; read the result back with a fresh GET;
+                 look at the screen (screenshot, read it); then the error path, the empty state, the refresh/polling
+                 behaviour, and the roles and plan states you can reach. If the account only has one role or plan,
+                 reach the others by rewriting the response in the browser (say "mocked" in the row).
+DEPTH            go past the happy path: boundaries (empty, 1, max, max+1), long and non-ASCII names, duplicates, wrong
+                 types, double click, reload in the middle of an operation, back button, an expired or revoked session,
+                 two tabs, a slow or failing server (force 4xx/5xx/429/503), a state the UI should refuse and one it
+                 should allow, the same action through the UI and through the API. Compare with the reference
+                 (the original product, the spec, the documented behaviour) and report every difference.
+ROUND            <R0 baseline | R1 API by role | R2 UI per role | R3 failure and edge | R4 regression> (method/07 -> Rounds).
+                 You are the ONLY writer while this round runs; the lock names you: <lock location>. Create records
+                 under the prefix qc-<date>-r<n>-<k> only.
+BASELINE FIRST   before any write, snapshot the records and settings this round touches by id (archived and hidden ones
+                 too) with the old values. After the round, diff by id: vanished, changed and unprefixed extra records
+                 are findings.
+DONE AS A NUMBER <cells or rows to run = n; screenshots read = n, duplicate md5 = 0; ...>. Report the counts reached.
+CONTROLS         plant a real wrong state (not only a flipped expectation) and show the planted row's NAME in the FAIL list;
+                 run the old build and show it still fails the rows it should. An exit code alone is not a control.
+INSTRUMENT       wait for a settled marker before any absence assertion; assert the signed-in account from the DOM;
+                 read every screenshot and md5 the set; fail on an unparseable body; count requests per cell; log UI
+                 writes with a response hook as well as API writes; record an original value before any unplanned write.
+KEEP             evidence, ledgers, md5 list and scripts never in /tmp (a restart wipes it): <persistent per-round directory
+                 outside the repo, mode 700>; commit the scripts; append one line to handoff.md after every block (done,
+                 next, writes still to clean).
+EVIDENCE         per function: the request and status, the read-back, the screenshot path, console or log errors.
+                 One call and an empty page is a redirect, not a verdict. Compare against the same run on the base
+                 branch before calling anything a regression; a 404/405 from a shared backend on a route the reference
+                 client has is a backend gap: label it backend.
+NOT-TESTABLE     only with an observed fact about the system ("the server answers 400 url_blocked for a non-public
+                 host", "the account has no second user", "the gateway has no such route": quote the answer). Caution,
+                 side effects, cost, "I was not sure it was allowed" and "it would change data" are not reasons: the
+                 owner authorised it above.
+NEVER            paste customer, employee or contract data into an issue, a PR or a report; print a token, key,
+                 password or passphrase (assert a reveal-once value is present, never print it).
+REPORT           per function WORKS / WORKS-DIFFERENTLY (how, and whether acceptable) / BROKEN (what, the request,
+                 the evidence) / NOT-TESTABLE (the fact), the tally, then three plain lists: side effects (what the
+                 run left or triggered: emails, third-party calls, rows that cannot be deleted), writes performed
+                 (screen, action, endpoint), and cleanup proof (counts: created n, deleted n, remaining n and why; the ledger of
+                 UI and API writes it was computed from). List them; do not warn, apologise or ask again. Mocked rows are counted apart, each with what it cannot prove.
+                 End with what was not covered and why.
